@@ -5,7 +5,9 @@ import feedparser
 import edge_tts
 from google import genai
 
+
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+
 
 def get_trending_topic():
     feed = feedparser.parse("https://trends.google.com/trending/rss?geo=IN")
@@ -22,7 +24,7 @@ def generate_script(topic):
     Return ONLY valid JSON with keys: title, script, description, tags.
     """
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config={"response_mime_type": "application/json"}
     )
@@ -34,13 +36,3 @@ async def create_voiceover(text, output_file="voice.mp3"):
 
 if __name__ == "__main__":
     topic = get_trending_topic()
-    print("Trending Topic:", topic)
-
-    data = generate_script(topic)
-    print("Title:", data["title"])
-
-    with open("short_meta.json", "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
-    asyncio.run(create_voiceover(data["script"]))
-    print("Saved short_meta.json and voice.mp3")
